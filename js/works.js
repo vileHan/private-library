@@ -236,20 +236,39 @@ export function groupEditions(editions) {
     if (!titleVolumes.has(tk)) titleVolumes.set(tk, new Set());
     titleVolumes.get(tk).add(Number(e.volume));
   }
-  const byVolume = new Map();
+  // Je Autor|Reihe|Band: Ausgaben mit passendem Originaltitel bilden ein Bündel. Fehlender Originaltitel (ältere
+  // Datensätze, oder der Import hat ihn als gleich dem Titel weggelassen) ist ein Platzhalter; „Catching fire“ und
+  // „The Hunger Games. Catching Fire“ passen zusammen (eins endet mit dem anderen). Prüfrunde 02.12.2026: ohne
+  // Platzhalter trennte die Regel z. B. „Die Katakomben von Paris“ / „Das Labyrinth der Knochen“ (Die 39 Zeichen 1).
+  const sameOrig = (x, y) => x === y || x.endsWith(` ${y}`) || y.endsWith(` ${x}`);
+  const byVolume = new Map(); // v → { clusters: [{ wt, i }], blanks: [i] }
   editions.forEach((e, i) => {
     const k = workKeyOf(e);
     if (byKey.has(k)) union(i, byKey.get(k)); else byKey.set(k, i);
     const a = authorKey(e);
     const steady = a && e.series && (titleVolumes.get(`${a}|${titleKey(e.series)}|${titleKey(e.title)}`)?.size || 0) === 1;
     if (a && e.series && e.volume && !e.isComic && steady) {
-      const v = `${a}|${titleKey(e.series)}|${Number(e.volume)}|${normalizeText(e.workTitle || '')}`;
-      if (byVolume.has(v)) union(i, byVolume.get(v)); else byVolume.set(v, i);
+      const v = `${a}|${titleKey(e.series)}|${Number(e.volume)}`;
+      if (!byVolume.has(v)) byVolume.set(v, { clusters: [], blanks: [] });
+      const g = byVolume.get(v);
+      const wt = normalizeText(e.workTitle || '');
+      if (!wt) g.blanks.push(i);
+      else {
+        const c = g.clusters.find((x) => sameOrig(x.wt, wt));
+        if (c) union(i, c.i); else g.clusters.push({ wt, i });
+      }
     }
     for (const isbn of e.isbns) {
       if (byIsbn.has(isbn)) union(i, byIsbn.get(isbn)); else byIsbn.set(isbn, i);
     }
   });
+  // Platzhalter nur verbinden, wenn der Band eindeutig ist (höchstens ein Originaltitel) – sonst bliebe offen, zu
+  // welchem der verschiedenen Bücher eine Ausgabe ohne Originaltitel gehört
+  for (const g of byVolume.values()) {
+    if (g.clusters.length > 1) continue;
+    const anchor = g.clusters[0]?.i ?? g.blanks[0];
+    for (const i of g.blanks) union(i, anchor);
+  }
 
   // Box-Bände ohne Autor (DNB-Datensatz der Box nennt nur im Titelfeld den Autor) mit dem Werk desselben Titels
   // verbinden, wenn genau EIN Autor ein Buch dieses Titels hat: bringt Reihe und Band mit („Die Känguru-Apokryphen“,
