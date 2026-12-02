@@ -334,8 +334,11 @@ export function numberSeries(works) {
         && (!unnumbered[0].year || !second.year || unnumbered[0].year <= second.year)) unnumbered[0].volume = '1';
       // Doppelte Band 2 bei freiem Band 1 (Dark Elements: DNB nummeriert „Steinerne Schwingen“ und „Eiskalte
       // Sehnsucht“ beide als Band 2, 02.12.2026): Genau zwei Bücher mit Band 2, verschiedene Jahre → das ältere ist Band 1.
-      const twos = list.filter((w) => Number(w.volume) === 2);
-      if (!list.some((w) => Number(w.volume) === 1) && twos.length === 2
+      // Werke ohne ISBN zählen nicht (werden nicht importiert) – im Import belegte ein Tippfehler-Datensatz ohne ISBN
+      // („Steinere Schwingen“, Band 1) den Band 1, und die Regel griff nicht (Import 02.12.2026).
+      const real = list.filter((w) => !w.isbns || w.isbns.length);
+      const twos = real.filter((w) => Number(w.volume) === 2);
+      if (!real.some((w) => Number(w.volume) === 1) && twos.length === 2
         && twos[0].year && twos[1].year && twos[0].year !== twos[1].year) {
         (twos[0].year < twos[1].year ? twos[0] : twos[1]).volume = '1';
       }
