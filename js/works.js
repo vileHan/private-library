@@ -224,13 +224,26 @@ export function groupEditions(editions) {
   // Gleicher Autor + gleiche Reihe + gleiche Bandnummer = dasselbe Buch, auch bei anderem Titel –
   // z. B. zwei Übersetzungen („Die Wiederkehr des Königs“ / „Die Rückkehr des Königs“, Herr der Ringe 3).
   // Nur mit Autor: ohne Autor sind Bandnummern in der DNB zu oft doppelt vergeben (Star Wars Jedi-Padawan 7).
+  // Zwei Sicherungen (02.12.2026, Dark Elements: die DNB nummeriert dort widersprüchlich – „Eiskalte Sehnsucht“ mal
+  // Band 2, mal 3, „Steinerne Schwingen“ mal 1, mal 2 – und drei Bücher verschmolzen zu einem Werk):
+  //  1. Ein Titel, der in derselben Reihe mit verschiedenen Bandnummern vorkommt, wird nicht über die Nummer verbunden.
+  //  2. Der Originaltitel (MARC 240) gehört mit in den Schlüssel: Übersetzungen desselben Bandes haben denselben.
+  const titleVolumes = new Map();
+  for (const e of editions) {
+    const a = authorKey(e);
+    if (!a || !e.series || !e.volume) continue;
+    const tk = `${a}|${titleKey(e.series)}|${titleKey(e.title)}`;
+    if (!titleVolumes.has(tk)) titleVolumes.set(tk, new Set());
+    titleVolumes.get(tk).add(Number(e.volume));
+  }
   const byVolume = new Map();
   editions.forEach((e, i) => {
     const k = workKeyOf(e);
     if (byKey.has(k)) union(i, byKey.get(k)); else byKey.set(k, i);
     const a = authorKey(e);
-    if (a && e.series && e.volume && !e.isComic) {
-      const v = `${a}|${titleKey(e.series)}|${Number(e.volume)}`;
+    const steady = a && e.series && (titleVolumes.get(`${a}|${titleKey(e.series)}|${titleKey(e.title)}`)?.size || 0) === 1;
+    if (a && e.series && e.volume && !e.isComic && steady) {
+      const v = `${a}|${titleKey(e.series)}|${Number(e.volume)}|${normalizeText(e.workTitle || '')}`;
       if (byVolume.has(v)) union(i, byVolume.get(v)); else byVolume.set(v, i);
     }
     for (const isbn of e.isbns) {

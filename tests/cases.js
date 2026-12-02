@@ -316,6 +316,13 @@ export async function runAll() {
       { title: 'Dark Element - steinerne Schwingen', authors: ['Jennifer L. Armentrout'], authorsSort: ['Armentrout, Jennifer L.'], series: '', volume: '', subtitle: '', year: 2014, genres: [], themes: [], isbn: '9783440000051', isbns: ['9783440000051'] },
       { title: 'Eiskalte Sehnsucht', authors: ['Jennifer L. Armentrout'], authorsSort: ['Armentrout, Jennifer L.'], series: 'Dark elements', volume: '2', subtitle: '', year: 2015, genres: [], themes: [], isbn: '9783440000052', isbns: ['9783440000052'] },
     ]).map((w) => `${w.title} [${w.series}]`).sort().join(' | '), 'Eiskalte Sehnsucht [Dark elements] | Steinerne Schwingen [Dark elements]'],
+    // 02.12.2026: widersprüchliche Bandnummern der DNB (Dark Elements) verschmelzen keine verschiedenen Bücher mehr,
+    // gleicher Band mit gleichem Originaltitel (zwei Übersetzungen) bleibt ein Werk
+    [(() => {
+      const ed = (title, volume, workTitle, n) => ({ title, workTitle, authors: ['Jennifer L. Armentrout'], authorsSort: ['Armentrout, Jennifer L.'], series: 'Dark elements', volume, subtitle: '', year: 2016, genres: [], themes: [], isbn: '97834400006' + n, isbns: ['97834400006' + n] });
+      return groupEditions([ed('Steinerne Schwingen', '1', 'White hot kiss', 1), ed('Steinerne Schwingen', '2', 'White hot kiss', 2), ed('Eiskalte Sehnsucht', '2', 'Stone cold touch', 3), ed('Eiskalte Sehnsucht', '3', 'Stone cold touch', 4), ed('Sehnsuchtsvolle Berührung', '3', 'Every last breath', 5)]).map((w) => w.title).sort().join(' | ');
+    })(), 'Eiskalte Sehnsucht | Sehnsuchtsvolle Berührung | Steinerne Schwingen'],
+    [String(groupEditions(['Die Wiederkehr des Königs', 'Die Rückkehr des Königs'].map((title, i) => ({ title, workTitle: 'The return of the king', authors: ['J. R. R. Tolkien'], authorsSort: ['Tolkien, J. R. R.'], series: 'Der Herr der Ringe', volume: '3', subtitle: '', year: 2000 + i, genres: [], themes: [], isbn: '97834400007' + i, isbns: ['97834400007' + i] }))).length), '1'],
     [cleanSeriesName('Gesammelte Werke'), 'Gesammelte Werke'],
     [cleanSeriesName('Die Tribute von Panem-Trilogie'), 'Die Tribute von Panem'],
     [cleanSeriesName('Die Wellenläufer-Reihe'), 'Die Wellenläufer'],
