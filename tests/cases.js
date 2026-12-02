@@ -322,6 +322,14 @@ export async function runAll() {
       const ed = (title, volume, workTitle, n) => ({ title, workTitle, authors: ['Jennifer L. Armentrout'], authorsSort: ['Armentrout, Jennifer L.'], series: 'Dark elements', volume, subtitle: '', year: 2016, genres: [], themes: [], isbn: '97834400006' + n, isbns: ['97834400006' + n] });
       return groupEditions([ed('Steinerne Schwingen', '1', 'White hot kiss', 1), ed('Steinerne Schwingen', '2', 'White hot kiss', 2), ed('Eiskalte Sehnsucht', '2', 'Stone cold touch', 3), ed('Eiskalte Sehnsucht', '3', 'Stone cold touch', 4), ed('Sehnsuchtsvolle Berührung', '3', 'Every last breath', 5)]).map((w) => w.title).sort().join(' | ');
     })(), 'Eiskalte Sehnsucht | Sehnsuchtsvolle Berührung | Steinerne Schwingen'],
+    // 02.12.2026 nach dem Import: DNB nummeriert Band 1 und 2 beide als Band 2 → das ältere wird Band 1;
+    // gleiches Jahr → nichts raten
+    [(() => {
+      const ed = (title, volume, year, n) => ({ title, workTitle: title + ' original', authors: ['Jennifer L. Armentrout'], authorsSort: ['Armentrout, Jennifer L.'], series: 'Dark elements', volume, subtitle: '', year, genres: [], themes: [], isbn: '97834400011' + n, isbns: ['97834400011' + n] });
+      const a = groupEditions([ed('Steinerne Schwingen', '2', 2014, 1), ed('Eiskalte Sehnsucht', '2', 2015, 2), ed('Sehnsuchtsvolle Berührung', '3', 2016, 3)]);
+      const b = groupEditions([ed('Steinerne Schwingen', '2', 2015, 4), ed('Eiskalte Sehnsucht', '2', 2015, 5)]);
+      return [...a, ...b].map((w) => `${w.title} ${w.volume}`).sort().join(' | ');
+    })(), 'Eiskalte Sehnsucht 2 | Eiskalte Sehnsucht 2 | Sehnsuchtsvolle Berührung 3 | Steinerne Schwingen 1 | Steinerne Schwingen 2'],
     [String(groupEditions(['Die Wiederkehr des Königs', 'Die Rückkehr des Königs'].map((title, i) => ({ title, workTitle: 'The return of the king', authors: ['J. R. R. Tolkien'], authorsSort: ['Tolkien, J. R. R.'], series: 'Der Herr der Ringe', volume: '3', subtitle: '', year: 2000 + i, genres: [], themes: [], isbn: '97834400007' + i, isbns: ['97834400007' + i] }))).length), '1'],
     // Prüfrunde 02.12.2026: fehlender Originaltitel ist Platzhalter (Die 39 Zeichen 1; englisch betitelte Ausgabe ohne 240)
     [String(groupEditions([['Die Katakomben von Paris', ''], ['Das Labyrinth der Knochen', 'The maze of bones']].map(([title, workTitle], i) => ({ title, workTitle, authors: ['Rick Riordan'], authorsSort: ['Riordan, Rick'], series: 'Die 39 Zeichen', volume: '1', subtitle: '', year: 2010 + i * 14, genres: [], themes: [], isbn: '97834400008' + i, isbns: ['97834400008' + i] }))).length), '1'],
