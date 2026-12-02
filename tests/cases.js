@@ -2,7 +2,7 @@
 // Die Daten werden live von der DNB geholt – so testen wir gegen echte Datensätze.
 // Ausführen: im Browser tests/index.html (lokaler Server), in GitHub Actions Workflow „Tests“.
 import { CONFIG } from '../js/config.js';
-import { fetchRecords, searchDnb, displayName } from '../js/dnb.js';
+import { fetchRecords, searchDnb, displayName, hasLanguage } from '../js/dnb.js';
 import { classify } from '../js/classify.js';
 import { groupEditions, normalizeText, isOmnibus, fillGenres, genreFromSubjects, searchTitleOf } from '../js/works.js';
 import { cleanTitle, splitVolumePrefix, isPublisherSeries, cleanSeriesName, splitTitleSubtitle, plausibleYear } from '../js/titles.js';
@@ -129,6 +129,11 @@ export async function runAll() {
   const biss = (await grouped('Biss zum Morgengrauen', 2)).filter((w) => /Meyer/.test(w.authors.join()));
   results.push({ name: 'Biss: Verlagsreihe „Carlsen“ gilt nicht als Buchreihe', ok: biss.length >= 1 && biss.every((w) => !/carlsen/i.test(w.series)),
     detail: biss.map((w) => `${w.title} / ${w.series || '–'}`).join('; ') });
+
+  // Sprache selbst geprüft (02.12.2026): Die DNB hat hier keine Sprache im Suchindex (spr=ger fand das Buch nicht)
+  const dew = await grouped('Dewald-Koch Nur einen Sommer lang', 1);
+  results.push({ name: 'Dewald-Koch „Nur einen Sommer lang“ (2003, ohne Sprache im DNB-Index) wird gefunden',
+    ok: dew.some((w) => w.title === 'Nur einen Sommer lang'), detail: dew.map((w) => w.title).join('; ') || 'nichts' });
 
   // Dungeon Crawler Carl (Analyse 10.11.2026): Band 1 heißt wie die Reihe und hat keine Nummer, Bände 2–5 schon →
   // Band 1 wird ergänzt, Titel aus dem Untertitel ohne „: Roman“
@@ -335,6 +340,7 @@ export async function runAll() {
     [String(groupEditions([['Die Katakomben von Paris', ''], ['Das Labyrinth der Knochen', 'The maze of bones']].map(([title, workTitle], i) => ({ title, workTitle, authors: ['Rick Riordan'], authorsSort: ['Riordan, Rick'], series: 'Die 39 Zeichen', volume: '1', subtitle: '', year: 2010 + i * 14, genres: [], themes: [], isbn: '97834400008' + i, isbns: ['97834400008' + i] }))).length), '1'],
     [String(groupEditions([['Das Reich der sieben Höfe - Dornen und Rosen', 'A court of thorns and roses'], ['A Court of Thorns and Roses', ''], ['Flammen und Finsternis', 'A court of mist and fury']].map(([title, workTitle], i) => ({ title, workTitle, authors: ['Sarah J. Maas'], authorsSort: ['Maas, Sarah J.'], series: 'Das Reich der sieben Höfe', volume: i < 2 ? '1' : '2', subtitle: '', year: 2017 + i, genres: [], themes: [], isbn: '97834400009' + i, isbns: ['97834400009' + i] }))).length), '2'],
     [String(groupEditions([['Gefährliche Liebe', 'Catching fire'], ['Die Tribute von Panem 2. Gefährliche Liebe', 'The Hunger Games. Catching Fire']].map(([title, workTitle], i) => ({ title, workTitle, authors: ['Suzanne Collins'], authorsSort: ['Collins, Suzanne'], series: 'Die Tribute von Panem', volume: '2', subtitle: '', year: 2009 + i, genres: [], themes: [], isbn: '97834400010' + i, isbns: ['97834400010' + i] }))).length), '1'],
+    [String(hasLanguage({ languages: ['ger'] }) && hasLanguage({ languages: ['eng', 'ger'] }) && !hasLanguage({ languages: ['eng'] }) && !hasLanguage({})), 'true'],
     [cleanSeriesName('Gesammelte Werke'), 'Gesammelte Werke'],
     [cleanSeriesName('Die Tribute von Panem-Trilogie'), 'Die Tribute von Panem'],
     [cleanSeriesName('Die Wellenläufer-Reihe'), 'Die Wellenläufer'],

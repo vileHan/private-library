@@ -5,7 +5,7 @@ prüfbare Anforderungen in [ANFORDERUNGEN.md](ANFORDERUNGEN.md). Aufgeräumt am 
 
 ## Nach dem DNB-Ausfall (DNB seit spätestens 02.12.2026 wieder erreichbar)
 - Erledigt 02.12.2026: Import 01.12. gelaufen (363.793 Werke, 7.527 entfernt, DB 396 MB), Katalog-Tests 46/46, UI 49/49, Abgleich 19/19, „kind“/„liebe“ ~0,1 s, „long lost“ findet Coben.
-- Entscheidung offen (02.12.2026): Die DNB hat bei ~104.000 Ausgaben (fast alle 2000–2006) keine Sprache im Suchindex (`spr=ger` findet sie nicht, MARC 008/041 sagt aber „ger“) – z. B. Dewald-Koch „Nur einen Sommer lang“ (Knaur 2003). Lösung wäre: ohne `spr` abfragen und die Sprache selbst aus 041/008 prüfen. Kostet geschätzt +40–60 MB und ~15 % mehr Importzeit.
+- Gebaut 02.12.2026 (Nutzer: „ja, einbauen“): Die DNB hat bei ~104.000 Ausgaben (fast alle 2000–2006) keine Sprache im Suchindex (`spr=ger` findet sie nicht, MARC 008/041 sagt aber „ger“) – z. B. Dewald-Koch „Nur einen Sommer lang“ (Knaur 2003). Jetzt ohne `spr` abgefragt, Sprache selbst aus 041/008 geprüft. Nach dem Import Größe messen (erwartet 435–450 MB).
 - Import 02.12.2026 (von Hand): 364.003 Werke, DB 396 MB. Dark Elements jetzt 6 getrennte Bücher, aber die DNB nummeriert „Steinerne Schwingen“ und „Eiskalte Sehnsucht“ beide als Band 2 – Regel gebaut (älteres wird Band 1), wirkt ab dem Import am 01.01.2027.
 
 ## Konten

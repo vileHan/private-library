@@ -13,7 +13,8 @@ const list = (nodes) => Array.from(nodes);
 /** Baut den CQL-Filterteil aus der Konfiguration. */
 export function filterCql() {
   const f = CONFIG.catalogFilter;
-  const parts = [`spr=${f.language}`, 'mat=books', `jhr>=${f.fromYear}`];
+  // Keine Sprache in der Abfrage (spr=ger verlor ~104.000 ältere Ausgaben) – geprüft wird selbst in fetchRecords (hasLanguage)
+  const parts = ['mat=books', `jhr>=${f.fromYear}`];
   if (f.subjectGroups.length) parts.push('(' + f.subjectGroups.map((g) => `sgt=${g}`).join(' or ') + ')');
   let cql = parts.join(' and ');
   if (f.excludeThesis) cql += ' not hss=*';
@@ -66,9 +67,14 @@ export async function fetchRecords(cql, start = 1, { pageSize = CONFIG.dnb.pageS
   const records = list(xml.getElementsByTagNameNS(MARC_NS, 'record'));
   // Katalogregeln (js/classify.js): nur gedruckte, „herkömmliche“ Bücher. ISBN-Suchen (keepAll) bleiben ungefiltert.
   const editions = records.map(parseRecord).filter((e) => e && (keepAll
-    || (e.isPrintText && classify(e, { excludeGenreGroups: CONFIG.catalogFilter.excludeGenreGroups }).keep)));
+    || (e.isPrintText && hasLanguage(e) && classify(e, { excludeGenreGroups: CONFIG.catalogFilter.excludeGenreGroups }).keep)));
   const fetched = start - 1 + records.length;
   return { editions, total, next: fetched < total && records.length ? fetched + 1 : null };
+}
+
+/** Sprache des Katalogs (Deutsch) laut 041 oder 008 – mehrsprachige Ausgaben mit Deutsch zählen mit (wie früher spr=ger). */
+export function hasLanguage(e, lang = CONFIG.catalogFilter.language) {
+  return (e.languages || []).includes(lang);
 }
 
 /** Details zu bekannten ISBNs (Verlag, Bindung, Jahr …) – für die Ausgabenliste im Datenbank-Modus. */
@@ -240,6 +246,11 @@ export function parseRecord(rec) {
   const looksAudio = /\b(CD|CDs|MP3|Audio|Hörbuch|Tonträger)\b/i.test(pagesText) || /audio|hörverlag|hörbuch/i.test(publisherRaw(rec));
   const isPrintText = (!contentTypes.length || contentTypes.includes('txt')) && !isEbook && !looksAudio;
 
+  // Sprache selbst lesen (02.12.2026): Bei ~104.000 Ausgaben (fast alle 2000–2006) fehlt die Sprache im DNB-Suchindex –
+  // „spr=ger“ fand sie nicht, obwohl 041/008 „ger“ sagen (Dewald-Koch „Nur einen Sommer lang“, Knaur 2003).
+  const languages = [...new Set([...fields(rec, '041').flatMap((f) => subs(f, 'a')), control(rec, '008').slice(35, 38)]
+    .map((l) => l.trim().toLowerCase()).filter((l) => /^[a-z]{3}$/.test(l)))];
+
   const blurb = fields(rec, '856').find((f) => sub(f, '3') === 'Inhaltstext');
 
   return {
@@ -277,6 +288,7 @@ export function parseRecord(rec) {
     isBestseller: keywords653.some((k) => /bestseller/i.test(k)),
     isEbook,
     isPrintText,
+    languages,
     isComic: subjectGroups.some((g) => g.startsWith('741.5')),
     blurbUrl: blurb ? sub(blurb, 'u') : '',
   };

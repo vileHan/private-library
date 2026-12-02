@@ -93,7 +93,7 @@ Commits laufen mit der GitHub-noreply-Adresse (in der lokalen Git-Konfiguration 
 
 Nur Treffer, die alle Bedingungen erfüllen:
 
-- Sprache Deutsch: `spr=ger`
+- Sprache Deutsch: **nicht mehr per `spr=ger`** (seit 02.12.2026 – der DNB-Index kennt bei ~104.000 Ausgaben 2000–2006 keine Sprache), sondern selbst aus MARC 041 $a bzw. 008 (Pos. 35–37) geprüft (`hasLanguage` in dnb.js). Abruf dadurch +26 % Datensätze, Hochrechnung +40.000–55.000 Werke, DB ~435–450 MB.
 - Gedrucktes Buch: `mat=books` (E-Books sind bei der DNB `mat=online` und erscheinen **nicht als eigene Treffer**)
 - Erscheinungsjahr **ab 2000**: `jhr>=2000`
 - **Keine Hochschulschriften**: `not hss=*`
