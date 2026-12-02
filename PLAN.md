@@ -3,10 +3,9 @@
 Nur was noch zu tun ist. Erledigtes steht in der Git-Historie, Entscheidungen und Details in [CLAUDE.md](CLAUDE.md),
 prüfbare Anforderungen in [ANFORDERUNGEN.md](ANFORDERUNGEN.md). Aufgeräumt am 13.11.2026 (Nutzer: „alles außer Konten raus“).
 
-## Nachprüfen, sobald die DNB wieder antwortet (seit ~19.11.2026 abgeschaltet, Sicherheitslücke)
-- `tests/index.html` (Katalog) und in `tests/ui.html` „ISBN außerhalb des Katalogs (Sachbuch)“ laufen lassen – der Stempel vom 22.11.2026 wurde auf Wunsch des Nutzers ohne diese Tests gesetzt.
-- Prüfen, ob der Import am 01.12.2026 gelaufen ist (sonst nach Rückkehr der DNB von Hand starten).
-- Nach dem Import (Prüfer-Hinweise 22.11.2026): Datenbankgröße mit „Diagnose“ messen (Spitze geschätzt 400–420 MB, Grenze 450/500 MB); Suchzeit und Ergebnis für „kind“ und „liebe“ ansehen (Originaltitel bringen mehr Kandidaten); zählen, ob die Einzahl/Mehrzahl-Regel Titel wie „Pippis: …“ falsch kürzt; „long lost“ und „dark elements“ testen.
+## Nach dem DNB-Ausfall (DNB seit spätestens 02.12.2026 wieder erreichbar)
+- Erledigt 02.12.2026: Import 01.12. gelaufen (363.793 Werke, 7.527 entfernt, DB 396 MB), Katalog-Tests 46/46, UI 49/49, Abgleich 19/19, „kind“/„liebe“ ~0,1 s, „long lost“ findet Coben.
+- Offen: Die Bandnummer-Regel (02.12.2026) wirkt erst beim nächsten Import – Dark Elements ist bis dahin ein verschmolzenes Werk. Danach „dark elements“, „steinerne schwingen“ prüfen und Datenbankgröße messen.
 
 ## Konten
 - Umgesetzt am 18.11.2026 (Einladungs-Links, siehe CLAUDE.md „Konten“). Offen: Einladungen verschicken, Testkonto „Test Prüfkonto“ nach der Prüfung löschen.
