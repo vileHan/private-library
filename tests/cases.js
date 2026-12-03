@@ -135,6 +135,15 @@ export async function runAll() {
   results.push({ name: 'Dewald-Koch „Nur einen Sommer lang“ (2003, ohne Sprache im DNB-Index) wird gefunden',
     ok: dew.some((w) => w.title === 'Nur einen Sommer lang'), detail: dew.map((w) => w.title).join('; ') || 'nichts' });
 
+  // Werkausgabe „Michael Ende ; 1“ ist keine Buchreihe (03.12.2026): Momo ohne Reihe „Michael Ende“
+  const momo = (await grouped('Ende Momo', 2)).filter((w) => /Ende/.test(w.authors.join()));
+  results.push({ name: 'Momo: Werkausgabe mit Autorennamen („Michael Ende“) gilt nicht als Reihe',
+    ok: momo.length >= 1 && momo.every((w) => !/^michael ende$/i.test(w.series || '')), detail: momo.map((w) => `${w.title} / ${w.series || '–'}`).join('; ') });
+
+  const stilton = (await grouped('Geronimo Stilton', 1)).filter((w) => /Stilton/.test(w.authors.join()));
+  results.push({ name: 'Geronimo Stilton bleibt eine Reihe (Kunstfigur als Verfasser)',
+    ok: stilton.some((w) => /^geronimo stilton$/i.test(w.series || '')), detail: stilton.slice(0, 5).map((w) => `${w.title} / ${w.series || '–'}`).join('; ') });
+
   // Dungeon Crawler Carl (Analyse 10.11.2026): Band 1 heißt wie die Reihe und hat keine Nummer, Bände 2–5 schon →
   // Band 1 wird ergänzt, Titel aus dem Untertitel ohne „: Roman“
   const dcc = (await grouped('Dinniman Dungeon Crawler Carl', 1)).filter((w) => /Dinniman/.test(w.authors.join()) && w.series === 'Dungeon Crawler Carl');

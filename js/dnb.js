@@ -72,6 +72,9 @@ export async function fetchRecords(cql, start = 1, { pageSize = CONFIG.dnb.pageS
   return { editions, total, next: fetched < total && records.length ? fetched + 1 : null };
 }
 
+// Verfasser, die zugleich Titelheld einer Reihe sind (gezählt im Katalog 03.12.2026) – deren Name bleibt eine Reihe
+const CHARACTER_AUTHORS = new Set(['geronimostilton', 'theastilton', 'jerrycotton', 'perryrhodan']);
+
 /** Sprache des Katalogs (Deutsch) laut 041 oder 008 – mehrsprachige Ausgaben mit Deutsch zählen mit (wie früher spr=ger). */
 export function hasLanguage(e, lang = CONFIG.catalogFilter.language) {
   return (e.languages || []).includes(lang);
@@ -219,6 +222,14 @@ export function parseRecord(rec) {
   // Verlagsreihen („Carlsen 690“, „Reclams Universal-Bibliothek“) sind keine Buchreihen
   if (isPublisherSeries(seriesFromTitle, publisher)) { seriesFromTitle = ''; volume = ''; }
   if (isPublisherSeries(looseSeries, publisher)) looseSeries = '';
+  // Werkausgaben, die nur wie der Autor heißen („Michael Ende“, Band 1 = Momo; „Arthur Schnitzler“), sind keine Buchreihe
+  // (Nutzerentscheidung 03.12.2026; nach dem Import mit älteren Ausgaben 133 Werke in 29 solchen „Reihen“)
+  const nameKey = (s) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '');
+  // Ausnahme: Kunstfiguren als Verfasser – dort ist der Name die echte Reihe (Geronimo Stilton 33 Bände)
+  const authorKeys = new Set(authorsRaw.filter(Boolean).flatMap((a) => [nameKey(a), nameKey(displayName(a))])
+    .filter((k) => !CHARACTER_AUTHORS.has(k)));
+  if (seriesFromTitle && authorKeys.has(nameKey(seriesFromTitle))) { seriesFromTitle = ''; volume = ''; }
+  if (looseSeries && authorKeys.has(nameKey(looseSeries))) looseSeries = '';
   let year = plausibleYear((pub ? sub(pub, 'c') : '').match(/\d{4}/)?.[0]);
   if (!year) year = plausibleYear(control(rec, '008').slice(7, 11));
 
