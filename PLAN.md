@@ -25,6 +25,6 @@ prüfbare Anforderungen in [ANFORDERUNGEN.md](ANFORDERUNGEN.md). Aufgeräumt am 
 - Fehlender Band 1 in Reihen (~219 Reihen), z. B. Dungeon Crawler Carl: heute in der Datenbank noch „Entertainment ist Pflicht - Überleben nicht : Roman“ ohne Band – der Code liefert schon „Entertainment ist Pflicht - Überleben nicht“, Band 1 (geprüft 12.11.2026). Eigene Einträge ziehen danach innerhalb von 12 h nach.
 
 ### Laufender Betrieb
-- Monatlicher Katalog-Import am 1. (nächster: 01.12.2026, ~3,5 h ab 03:00 Uhr), „Supabase wach halten“ alle 3 Tage.
+- Monatlicher Katalog-Import am 1. (nächster: 01.12.2026, ~3,5 h ab 03:00 Uhr), „Supabase wach halten“ täglich.
 - GitHub schaltet zeitgesteuerte Workflows nach 60 Tagen ohne Commit ab – seit 13.11.2026 automatisch verhindert: „Supabase wach halten“ legt nach 45 Tagen ohne Commit einen leeren Commit an. Falls doch eine Warnmail kommt: im Actions-Tab wieder aktivieren.
 - Datenbank: 311 MB von 500 MB (09.11.2026).

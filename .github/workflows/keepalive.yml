@@ -1,12 +1,13 @@
 name: Supabase wach halten
 
-# Supabase pausiert Gratis-Projekte nach 7 Tagen ohne Aktivität. Eine kleine Abfrage alle 3 Tage verhindert das.
+# Supabase pausiert Gratis-Projekte nach 7 Tagen ohne Aktivität. Eine kleine Abfrage täglich verhindert das.
+# (10.12.2026: vorher alle 3 Tage – ein bei GitHub hängengebliebener Lauf reichte für die Pausen-Warnung.)
 # Außerdem (13.11.2026): GitHub schaltet zeitgesteuerte Abläufe in öffentlichen Repositories nach 60 Tagen ohne
 # Commit ab. Liegt der letzte Commit länger als 45 Tage zurück, legt dieser Ablauf einen leeren Commit an –
 # damit beginnen die 60 Tage neu, und Import + Wachhalten laufen weiter.
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
