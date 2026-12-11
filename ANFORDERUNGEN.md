@@ -93,4 +93,4 @@ Prüfart: **T** = automatischer Test (`tests/index.html`, `tests/ui.html`), **M*
 
 ## Eingang (neue Wünsche, noch nicht eingeordnet)
 
--
+- **„Nicht gefunden“ melden** (Nutzer, 11.12.2026, „fürs nächste Mal“): Findet eine Suche nichts (oder nicht das Gesuchte), lässt sich die Suche mit einem Tipp als Fehlmeldung speichern (Suchtext, ggf. ISBN, Datum, Konto). Gesammelt zentral in Supabase (Handy-Dateien kann Claude nicht lesen), Claude liest sie auf „auslesen und überprüfen“ per Skript/Workflow aus und klärt je Eintrag, warum das Buch fehlt (nicht bei der DNB, E-Book, Selbstverlag, Katalogregel, Sprache …). Vorschlag: Tabelle `missing_reports`, Eintragen nur per security-definer-Funktion, nicht öffentlich lesbar; Knopf im leeren Suchergebnis „Fehlt ein Buch? Melden“.
