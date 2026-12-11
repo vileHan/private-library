@@ -8,6 +8,7 @@ name: Supabase wach halten
 on:
   schedule:
     - cron: '17 6 * * *'
+    - cron: '47 18 * * *' # zweiter Lauf, falls GitHub einen auslässt (11.12.2026)
   workflow_dispatch:
 
 permissions:
@@ -26,6 +27,21 @@ jobs:
       - run: node scripts/ping.mjs
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      # 11.12.2026: Trotz täglicher Datenbank-Verbindung über den Pooler wurde das Projekt pausiert – Supabase
+      # zählt offenbar vor allem Anfragen an die öffentliche Schnittstelle. Darum zusätzlich eine kleine Suche wie in
+      # der App (öffentlicher Publishable-Key, steht ohnehin in js/config.js).
+      - name: Öffentliche Schnittstelle abfragen
+        run: |
+          key=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" js/config.js)
+          for q in works rpc; do
+            if [ "$q" = works ]; then
+              code=$(curl -s -o /dev/null -w "%{http_code}" "https://vdkobcydrflzamrqrwtu.supabase.co/rest/v1/works?select=id&limit=1" -H "apikey: $key")
+            else
+              code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://vdkobcydrflzamrqrwtu.supabase.co/rest/v1/rpc/search_works" -H "apikey: $key" -H "Content-Type: application/json" -d '{"tokens":["harry"],"lim":5,"off":0}')
+            fi
+            echo "$q: HTTP $code"
+            [ "$code" = 200 ] || exit 1
+          done
       - name: GitHub wach halten (leerer Commit nach 45 Tagen)
         run: |
           last=$(git log -1 --format=%ct)
